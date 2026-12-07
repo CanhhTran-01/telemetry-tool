@@ -15,7 +15,7 @@ server:
 
 spring:
   application:
-    name: eduhub-telemetry-service
+    name: telemetry-service
   config:
     import: "optional:file:.env[.properties]"
   threads:
