@@ -7,10 +7,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.telemetry.entity.AiToolCall;
 import com.telemetry.entity.AiUsageLog;
 import com.telemetry.entity.RawEvent;
 import com.telemetry.event.TelemetryEventRequest;
 import com.telemetry.processing.RawEventProcessor;
+import com.telemetry.repository.AiToolCallRepository;
 import com.telemetry.repository.AiUsageLogRepository;
 import com.telemetry.repository.RawEventRepository;
 import java.time.Instant;
@@ -46,6 +48,9 @@ class TelemetryEventControllerTests {
     private RawEventRepository rawEventRepository;
 
     @Autowired
+    private AiToolCallRepository aiToolCallRepository;
+
+    @Autowired
     private AiUsageLogRepository aiUsageLogRepository;
 
     @Autowired
@@ -53,8 +58,35 @@ class TelemetryEventControllerTests {
 
     @BeforeEach
     void clearEvents() {
+        aiToolCallRepository.deleteAll();
         aiUsageLogRepository.deleteAll();
         rawEventRepository.deleteAll();
+    }
+
+    @Test
+    void summarizesToolCallsByNameForRequestedTimeRange() throws Exception {
+        aiToolCallRepository.save(AiToolCall.builder()
+                .toolName("web_search")
+                .occurredAt(Instant.parse("2026-12-05T10:00:00Z"))
+                .build());
+        aiToolCallRepository.save(AiToolCall.builder()
+                .toolName("web_search")
+                .occurredAt(Instant.parse("2026-12-05T11:00:00Z"))
+                .build());
+        aiToolCallRepository.save(AiToolCall.builder()
+                .toolName("knowledge_base")
+                .occurredAt(Instant.parse("2026-12-05T12:00:00Z"))
+                .build());
+
+        mockMvc.perform(get("/api/ai-usage-logs/tool-calls/summary")
+                        .param("from", "2026-12-05T10:30:00Z")
+                        .param("to", "2026-12-05T12:00:00Z"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalCalls").value(2))
+                .andExpect(jsonPath("$.data.tools[0].toolName").value("knowledge_base"))
+                .andExpect(jsonPath("$.data.tools[0].callCount").value(1))
+                .andExpect(jsonPath("$.data.tools[1].toolName").value("web_search"))
+                .andExpect(jsonPath("$.data.tools[1].callCount").value(1));
     }
 
     @Test

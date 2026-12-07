@@ -6,6 +6,7 @@ import com.telemetry.service.TelemetryEventIngestionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/telemetry/events")
 @RequiredArgsConstructor
+@Slf4j
 public class TelemetryEventController {
     private final TelemetryEventIngestionService telemetryEventIngestionService;
 
@@ -26,6 +28,12 @@ public class TelemetryEventController {
             HttpServletRequest request) {
         telemetryEventIngestionService.validateApiKey(apiKey);
         telemetryEventIngestionService.ingest(body);
+        log.info(
+                "Telemetry event received: source={} type={} event_id={} client={}",
+                body.source().replaceAll("[\\r\\n\\t]", "_"),
+                body.eventType().replaceAll("[\\r\\n\\t]", "_"),
+                body.eventId(),
+                request.getRemoteAddr());
         return ApiResponse.<Void>ok(null, request.getRequestURI()).toResponseEntity();
     }
 }
