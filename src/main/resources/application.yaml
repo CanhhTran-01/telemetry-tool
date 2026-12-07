@@ -13,6 +13,10 @@ server:
     threads:
       max: 10
 
+logging:
+  pattern:
+    dateformat: "dd/MM/yyyy HH:mm:ss"
+
 spring:
   application:
     name: telemetry-service
