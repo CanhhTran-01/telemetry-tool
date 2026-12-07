@@ -1,5 +1,6 @@
 package com.telemetry.controller;
 
+import com.telemetry.dto.AiToolCallSummaryResponse;
 import com.telemetry.dto.AiUsageBreakdownResponse;
 import com.telemetry.dto.AiUsageGroupResponse;
 import com.telemetry.dto.AiUsageLogResponse;
@@ -9,6 +10,7 @@ import com.telemetry.dto.ApiResponse;
 import com.telemetry.dto.PageResponse;
 import com.telemetry.entity.AiUsageLog.Source;
 import com.telemetry.entity.AiUsageLog.Status;
+import com.telemetry.service.AiToolCallService;
 import com.telemetry.service.AiUsageLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Max;
@@ -29,6 +31,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class AiUsageController {
     private final AiUsageLogService aiUsageLogService;
+    private final AiToolCallService aiToolCallService;
+
+    @GetMapping("/tool-calls/summary")
+    public ResponseEntity<ApiResponse<AiToolCallSummaryResponse>> toolCallsSummary(
+            @RequestParam(required = false) Instant from,
+            @RequestParam(required = false) Instant to,
+            HttpServletRequest request) {
+        return ApiResponse.ok(aiToolCallService.summarize(from, to), request.getRequestURI())
+                .toResponseEntity();
+    }
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<AiUsageLogResponse>>> search(
