@@ -211,7 +211,7 @@
         $('kpi-duration').textContent = formatDuration(summary.averageTotalDurationMs);
         $('kpi-error-rate').textContent = total ? (unsuccessful / total * 100).toFixed(1) + '%' : '0.0%';
         $('kpi-requests-note').textContent = formatNumber(summary.successCount) + ' yêu cầu thành công';
-        $('kpi-tokens-note').textContent = formatNumber(summary.totalPromptTokens) + ' đầu vào · ' +
+        $('kpi-tokens-note').textContent = formatNumber(summary.totalPromptTokens) + ' đầu vào\n' +
             formatNumber(summary.totalCompletionTokens) + ' đầu ra';
         $('kpi-duration-note').textContent = summary.averageTokensPerSecond == null
             ? 'Trung bình mỗi yêu cầu'
@@ -223,6 +223,19 @@
         DashboardUi.setEmptyState([$('kpi-error-rate'), $('kpi-error-note')], !hasRequests);
         DashboardUi.setEmptyState([$('kpi-duration'), $('kpi-duration-note')],
             !hasRequests || summary.averageTotalDurationMs == null || !Number.isFinite(Number(summary.averageTotalDurationMs)));
+    }
+
+    function renderToolCallSummary(summary, usageSummary) {
+        const totalCalls = number(summary.totalCalls);
+        const totalRequests = number(usageSummary.totalRequests);
+        $('kpi-tool-calls').textContent = formatNumber(totalCalls);
+        $('kpi-tool-calls-note').textContent = totalRequests > 0
+            ? new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(totalCalls / totalRequests) +
+                ' lần / yêu cầu'
+            : '— lần / yêu cầu';
+        DashboardUi.setEmptyState(
+            [$('kpi-tool-calls'), $('kpi-tool-calls-note')],
+            totalCalls === 0 && totalRequests === 0);
     }
 
     function dateKey(instant, interval) {
@@ -436,7 +449,11 @@
 
     function renderBreakdown(category) {
         if (!state.overview) return;
-        let groups = (state.overview.breakdown[category] || []).slice();
+        let groups = category === 'tools'
+            ? (state.overview.toolCalls.tools || []).map(function (item) {
+                return { key: item.toolName, requestCount: item.callCount };
+            })
+            : (state.overview.breakdown[category] || []).slice();
         groups = groups.filter(function (item) { return number(item.requestCount) > 0; });
         groups.sort(function (a, b) { return number(b.requestCount) - number(a.requestCount); });
         const max = groups.length ? number(groups[0].requestCount) : 1;
@@ -649,7 +666,8 @@
                 request('/breakdown', filters, null, controller.signal),
                 request('/top-users', filters, { limit: 5 }, controller.signal),
                 request('/top-models', filters, { limit: 5 }, controller.signal),
-                fetchLogPage(filters, errorPage, mode, controller.signal)
+                fetchLogPage(filters, errorPage, mode, controller.signal),
+                request('/tool-calls/summary', { from: filters.from, to: filters.to }, null, controller.signal)
             ]);
             if (loadController !== controller || controller.signal.aborted) return;
             state.filters = filters;
@@ -661,11 +679,13 @@
                 topUsers: results[5],
                 topModels: results[6],
                 errorPage: results[7],
+                toolCalls: results[8],
                 logMode: mode
             };
             state.errorPage = errorPage;
             initializeFilterOptions(results[4]);
             renderSummary(results[0]);
+            renderToolCallSummary(results[8], results[0]);
             renderTrendChart(results[1], state.overview.errorTrends, interval);
             renderBreakdown(state.breakdown);
             renderRankings();

@@ -55,7 +55,7 @@
             Đang tải dữ liệu sử dụng AI…
         </div>
 
-        <section class="usage-kpis ref-grid ref-g4" aria-label="Tổng quan sử dụng">
+        <section class="usage-kpis ref-grid ref-g5" aria-label="Tổng quan sử dụng">
             <article class="usage-card usage-kpi ref-card" data-skeleton="kpi">
                 <p class="usage-kpi-label">Yêu cầu</p>
                 <p id="kpi-requests" class="usage-kpi-value" data-loading-content>—</p>
@@ -75,6 +75,11 @@
                 <p class="usage-kpi-label">Độ trễ trung bình</p>
                 <p id="kpi-duration" class="usage-kpi-value" data-loading-content>—</p>
                 <p id="kpi-duration-note" class="usage-kpi-note" data-loading-content>Mỗi yêu cầu</p>
+            </article>
+            <article class="usage-card usage-kpi ref-card" data-skeleton="kpi">
+                <p class="usage-kpi-label">Số lần gọi tool</p>
+                <p id="kpi-tool-calls" class="usage-kpi-value" data-loading-content>—</p>
+                <p id="kpi-tool-calls-note" class="usage-kpi-note" data-loading-content></p>
             </article>
         </section>
 
@@ -114,6 +119,7 @@
                     <button class="usage-tab is-active" type="button" role="tab" aria-selected="true" data-breakdown="features">Tính năng</button>
                     <button class="usage-tab" type="button" role="tab" aria-selected="false" data-breakdown="models">Model</button>
                     <button class="usage-tab" type="button" role="tab" aria-selected="false" data-breakdown="sources">Nguồn</button>
+                    <button class="usage-tab" type="button" role="tab" aria-selected="false" data-breakdown="tools">Tool</button>
                 </div>
                 <div id="usage-breakdown-chart" class="usage-breakdown-list" data-loading-content></div>
                 <div id="usage-breakdown-legend" hidden></div>

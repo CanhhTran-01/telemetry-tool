@@ -218,7 +218,7 @@
             $('home-total-requests').textContent = formatNumber(summary.totalRequests);
             $('home-total-requests-note').textContent = formatNumber(summary.successCount) + ' yêu cầu thành công';
             $('home-total-tokens').textContent = formatCompact(totalTokens);
-            $('home-total-tokens-note').textContent = formatNumber(summary.totalPromptTokens) + ' đầu vào · ' +
+            $('home-total-tokens-note').textContent = formatNumber(summary.totalPromptTokens) + ' đầu vào\n' +
                 formatNumber(summary.totalCompletionTokens) + ' đầu ra';
             $('home-average-duration').textContent = summary.averageTotalDurationMs == null
                 ? '—'
