@@ -1,5 +1,10 @@
 telemetry:
   api-key: ${TELEMETRY_API_KEY:change-me}
+  processing:
+    batch-size: ${TELEMETRY_PROCESSING_BATCH_SIZE:100}
+    fixed-delay-ms: ${TELEMETRY_PROCESSING_FIXED_DELAY_MS:5000}
+    max-retries: ${TELEMETRY_PROCESSING_MAX_RETRIES:5}
+    retry-delays: ${TELEMETRY_PROCESSING_RETRY_DELAYS:}
 
 server:
   port: ${SERVER_PORT:8082}
@@ -35,6 +40,7 @@ spring:
 ollama:
   base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
   default-model: ${OLLAMA_DEFAULT_MODEL:qwen3:8b}
-  think-default: ${OLLAMA_THINK_DEFAULT:false}   # used when the request has no "think" field
-  timeout-seconds: 180
-  sse-timeout-seconds: 300   # max lifetime of one SSE stream
+  think-default: ${OLLAMA_THINK_DEFAULT:false}   # Giá trị dùng khi yêu cầu không có trường "think".
+  excluded-models: "${OLLAMA_EXCLUDED_MODELS:bge-m3,embeddinggemma:300m}" # không hiển thị model embedding ở ô chat
+  timeout-seconds: 600        # tối đa 10 phút cho một lần AI phản hồi
+  sse-timeout-seconds: 900   # tối đa 15 phút tồn tại của một luồng SSE.
