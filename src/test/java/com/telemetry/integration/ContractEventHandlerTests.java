@@ -3,13 +3,11 @@ package com.telemetry.integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.telemetry.entity.AiToolCall;
-import com.telemetry.entity.EduhubAuditLog;
-import com.telemetry.entity.NotificationDeliveryLog;
+import com.telemetry.entity.AuditLog;
 import com.telemetry.entity.RawEvent;
 import com.telemetry.processing.RawEventProcessor;
 import com.telemetry.repository.AiToolCallRepository;
-import com.telemetry.repository.EduhubAuditLogRepository;
-import com.telemetry.repository.NotificationDeliveryLogRepository;
+import com.telemetry.repository.AuditLogRepository;
 import com.telemetry.repository.RawEventRepository;
 import java.time.Instant;
 import java.util.UUID;
@@ -30,10 +28,7 @@ class ContractEventHandlerTests {
     private AiToolCallRepository aiToolCallRepository;
 
     @Autowired
-    private EduhubAuditLogRepository auditLogRepository;
-
-    @Autowired
-    private NotificationDeliveryLogRepository deliveryLogRepository;
+    private AuditLogRepository auditLogRepository;
 
     @Autowired
     private RawEventRepository rawEventRepository;
@@ -45,7 +40,6 @@ class ContractEventHandlerTests {
     void clearEvents() {
         aiToolCallRepository.deleteAll();
         auditLogRepository.deleteAll();
-        deliveryLogRepository.deleteAll();
         rawEventRepository.deleteAll();
     }
 
@@ -92,52 +86,26 @@ class ContractEventHandlerTests {
 
         rawEventProcessor.processPendingEvents();
 
-        EduhubAuditLog auditLog = auditLogRepository.findAll().getFirst();
+        AuditLog auditLog = auditLogRepository.findAll().getFirst();
         assertEquals(event.getEventId(), auditLog.getEventId());
         assertEquals(event.getSource(), auditLog.getSource());
         assertEquals(event.getTraceId(), auditLog.getTraceId());
         assertEquals("COURSE_GRADE_CORRECTED", auditLog.getAction());
-        assertEquals(EduhubAuditLog.ActorType.USER, auditLog.getActorType());
+        assertEquals(AuditLog.ActorType.USER, auditLog.getActorType());
         assertEquals("42", auditLog.getActorUserId());
-        assertEquals(EduhubAuditLog.Outcome.SUCCESS, auditLog.getOutcome());
+        assertEquals(AuditLog.Outcome.SUCCESS, auditLog.getOutcome());
         assertEquals("[\"finalExamScore\"]", auditLog.getChangedFields());
         assertEquals("{\"finalExamScore\":{\"before\":7.0,\"after\":7.5}}", auditLog.getChanges());
         assertEquals(RawEvent.ProcessStatus.PROCESSED, loadEvent(event).getProcessStatus());
     }
 
     @Test
-    void processesNotificationDeliveryAndKeepsRetryMetadata() {
-        RawEvent event = saveEvent(
-                "notification.delivery",
-                """
-                {
-                  "channel": "EMAIL",
-                  "templateType": "ADMISSION_RESULT",
-                  "status": "FAILED",
-                  "notificationId": "notification-1",
-                  "admissionId": "admission-5",
-                  "studentId": 18,
-                  "userId": "42",
-                  "attemptNumber": 2,
-                  "trigger": "SCHEDULED_RETRY",
-                  "willRetry": true,
-                  "nextRetryAt": "2026-12-06T10:00:00Z",
-                  "errorCode": "SMTP_TEMPORARY"
-                }
-                """);
+    void skipsPreviouslyStoredNotificationDelivery() {
+        RawEvent event = saveEvent("notification.delivery", "{}");
 
         rawEventProcessor.processPendingEvents();
 
-        NotificationDeliveryLog deliveryLog = deliveryLogRepository.findAll().getFirst();
-        assertEquals(event.getEventId(), deliveryLog.getEventId());
-        assertEquals(NotificationDeliveryLog.Channel.EMAIL, deliveryLog.getChannel());
-        assertEquals(NotificationDeliveryLog.Status.FAILED, deliveryLog.getStatus());
-        assertEquals("18", deliveryLog.getStudentId());
-        assertEquals(2, deliveryLog.getAttemptNumber());
-        assertEquals(NotificationDeliveryLog.Trigger.SCHEDULED_RETRY, deliveryLog.getTrigger());
-        assertEquals(true, deliveryLog.getWillRetry());
-        assertEquals(Instant.parse("2026-12-06T10:00:00Z"), deliveryLog.getNextRetryAt());
-        assertEquals(RawEvent.ProcessStatus.PROCESSED, loadEvent(event).getProcessStatus());
+        assertEquals(RawEvent.ProcessStatus.SKIPPED, loadEvent(event).getProcessStatus());
     }
 
     @Test

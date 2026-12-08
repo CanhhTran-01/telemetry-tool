@@ -119,6 +119,30 @@ class EventIngestionControllerTests {
     }
 
     @Test
+    void storesNotificationDeliveryAsRawEventAndSkipsProcessing() throws Exception {
+        TelemetryEventRequest request = new TelemetryEventRequest(
+                UUID.randomUUID(), "notification.delivery", "eduhub", Instant.now(), 1, null, "{}");
+
+        mockMvc.perform(post(ENDPOINT)
+                        .header("X-API-Key", "test-api-key")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Thành công"));
+
+        String eventId = request.eventId().toString();
+        assertEquals(
+                RawEvent.ProcessStatus.PENDING,
+                rawEventRepository.findById(eventId).orElseThrow().getProcessStatus());
+
+        rawEventProcessor.processPendingEvents();
+
+        assertEquals(
+                RawEvent.ProcessStatus.SKIPPED,
+                rawEventRepository.findById(eventId).orElseThrow().getProcessStatus());
+    }
+
+    @Test
     void acknowledgesDuplicateEventWithoutCreatingAnotherRawEvent() throws Exception {
         TelemetryEventRequest request = request(UUID.randomUUID());
         byte[] body = objectMapper.writeValueAsBytes(request);
