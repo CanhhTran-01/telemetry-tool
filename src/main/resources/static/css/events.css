@@ -88,6 +88,7 @@
 .events-connection.is-connected span { background: var(--ref-ok); }
 .events-connection.is-disconnected span { background: var(--ref-error); }
 .events-detail {
+    --events-detail-duration: 260ms;
     position: fixed;
     z-index: 25;
     inset: 0 0 0 auto;
@@ -98,8 +99,20 @@
     background: var(--ref-card);
     color: var(--ref-text);
     box-shadow: 0 12px 40px rgb(0 0 0 / 18%);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(100%);
+    transition:
+        transform var(--events-detail-duration) ease,
+        opacity var(--events-detail-duration) ease,
+        visibility 0s linear var(--events-detail-duration);
 }
-.events-detail[hidden] { display: none !important; }
+.events-detail:not([inert]) {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(0);
+    transition-delay: 0s;
+}
 .events-detail h2 { margin: 0 0 8px; font-size: 18px; }
 .events-detail p { color: var(--ref-muted); font-size: 13px; }
 .events-detail-close { float: right; border: 0; background: transparent; color: var(--ref-muted); font-size: 24px; }
@@ -132,5 +145,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .events-detail { scroll-behavior: auto; }
+    .events-detail { transition: none; }
 }

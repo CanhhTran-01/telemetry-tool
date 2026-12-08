@@ -41,6 +41,7 @@
     let eventSource = null;
     let connectedBefore = false;
     let requestSequence = 0;
+    let detailRequestSequence = 0;
     let searchTimer = null;
 
     function showError(message) {
@@ -166,19 +167,19 @@
     }
 
     async function loadDetail(eventId) {
+        const sequence = ++detailRequestSequence;
         selectedId = eventId;
         selectedDetail = null;
         renderRows();
-        els.detail.hidden = false;
-        els.detail.setAttribute('aria-hidden', 'false');
+        els.detail.inert = false;
         els.detailTitle.textContent = 'Đang tải chi tiết…';
         try {
             const response = await Api.getJson(endpoint + '/' + encodeURIComponent(eventId), { cache: 'no-store' });
-            if (selectedId !== eventId) return;
+            if (sequence !== detailRequestSequence) return;
             selectedDetail = response;
             renderDetail();
         } catch (error) {
-            if (selectedId === eventId) {
+            if (sequence === detailRequestSequence) {
                 els.detailTitle.textContent = 'Không thể tải chi tiết';
                 showError('Không thể tải chi tiết sự kiện: ' + error.message);
             }
@@ -211,10 +212,10 @@
     }
 
     function closeDetail() {
+        detailRequestSequence++;
         selectedId = null;
         selectedDetail = null;
-        els.detail.hidden = true;
-        els.detail.setAttribute('aria-hidden', 'true');
+        els.detail.inert = true;
         renderRows();
     }
 
@@ -331,24 +332,27 @@
     });
     $('events-detail-close').addEventListener('click', closeDetail);
     els.retry.addEventListener('click', async function () {
-        if (!selectedId) return;
+        const eventId = selectedId;
+        if (!eventId) return;
         els.retry.disabled = true;
         try {
-            const updated = await Api.postJson(endpoint + '/' + encodeURIComponent(selectedId) + '/retry');
+            const updated = await Api.postJson(endpoint + '/' + encodeURIComponent(eventId) + '/retry');
             if (pageNumber === 0 && matchesFilters(updated)) {
                 const index = events.findIndex(function (event) { return event.eventId === updated.eventId; });
                 if (index >= 0) events[index] = updated;
                 else events.unshift(updated);
                 renderRows();
             }
-            await Promise.all([loadStats(), loadDetail(selectedId), loadList()]);
+            const refreshes = [loadStats(), loadList()];
+            if (selectedId === eventId) refreshes.push(loadDetail(eventId));
+            await Promise.all(refreshes);
         } catch (error) {
             showError('Không thể xử lý lại sự kiện: ' + error.message);
-            els.retry.disabled = false;
+            if (selectedId === eventId) els.retry.disabled = false;
         }
     });
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !els.detail.hidden) closeDetail();
+        if (event.key === 'Escape' && !els.detail.inert) closeDetail();
     });
     window.addEventListener('eduhub:view-change', function (event) {
         if (event.detail.view === 'events') activate();

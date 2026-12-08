@@ -2,7 +2,7 @@ package com.telemetry.controller;
 
 import com.telemetry.dto.ApiResponse;
 import com.telemetry.event.TelemetryEventRequest;
-import com.telemetry.service.TelemetryEventIngestionService;
+import com.telemetry.service.EventIngestionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,18 +18,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/telemetry/events")
 @RequiredArgsConstructor
 @Slf4j
-public class TelemetryEventController {
-    private final TelemetryEventIngestionService telemetryEventIngestionService;
+public class EventIngestionController {
+    private final EventIngestionService eventIngestionService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> ingest(
             @RequestHeader(name = "X-API-Key", required = false) String apiKey,
             @Valid @RequestBody TelemetryEventRequest body,
             HttpServletRequest request) {
-        telemetryEventIngestionService.validateApiKey(apiKey);
-        telemetryEventIngestionService.ingest(body);
+        eventIngestionService.validateApiKey(apiKey);
+        eventIngestionService.ingest(body);
         log.info(
-                "Telemetry event received: source={} type={} event_id={} client={}",
+                "Event received: source={} type={} event_id={} client={}",
                 body.source().replaceAll("[\\r\\n\\t]", "_"),
                 body.eventType().replaceAll("[\\r\\n\\t]", "_"),
                 body.eventId(),

@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
         })
 @AutoConfigureMockMvc
 @Transactional
-class TelemetryEventControllerTests {
+class EventIngestionControllerTests {
     private static final String ENDPOINT = "/api/telemetry/events";
 
     @Autowired

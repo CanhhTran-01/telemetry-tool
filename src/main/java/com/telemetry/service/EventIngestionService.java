@@ -18,7 +18,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
-public class TelemetryEventIngestionService {
+public class EventIngestionService {
     private final RawEventRepository repository;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transactionTemplate;
@@ -27,7 +27,7 @@ public class TelemetryEventIngestionService {
     @Value("${telemetry.api-key}")
     private String expectedApiKey;
 
-    public TelemetryEventIngestionService(
+    public EventIngestionService(
             RawEventRepository repository,
             ObjectMapper objectMapper,
             PlatformTransactionManager transactionManager,
