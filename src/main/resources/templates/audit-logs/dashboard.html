@@ -1,0 +1,106 @@
+<main id="audit-dashboard" class="audit-dashboard ref-usage" hidden>
+    <div class="ref-page">
+        <header class="ref-page-header">
+            <h1>Nhật ký</h1>
+            <p>Theo dõi thao tác trên EduHub và xem thay đổi của từng bản ghi.</p>
+        </header>
+
+        <section class="audit-stats ref-grid" aria-label="Thống kê kiểm toán">
+            <article class="ref-card">
+                <p class="audit-stat-label">Thao tác kiểm toán</p>
+                <p id="audit-stat-total" class="audit-stat-value">—</p>
+                <p id="audit-stat-success" class="audit-stat-note" hidden></p>
+            </article>
+            <article class="ref-card">
+                <p class="audit-stat-label">Lỗi hoặc bị từ chối</p>
+                <p id="audit-stat-failed" class="audit-stat-value">—</p>
+            </article>
+        </section>
+        <p id="audit-stats-error" class="audit-error" role="alert" hidden></p>
+
+        <section class="audit-records ref-card" aria-labelledby="audit-records-title">
+            <div class="audit-records-header">
+                <h2 id="audit-records-title">Nhật ký kiểm toán</h2>
+                <div class="audit-filters" role="group" aria-label="Bộ lọc nhật ký">
+                    <label class="audit-search">
+                        <span>Tìm kiếm</span>
+                        <input id="audit-search" type="search" placeholder="Mã sự kiện, trace ID, người dùng, hồ sơ…">
+                    </label>
+                    <label>
+                        <span>Kết quả</span>
+                        <select id="audit-outcome-filter">
+                            <option value="">Mọi kết quả</option>
+                            <option value="SUCCESS">Thành công</option>
+                            <option value="DENIED">Bị từ chối</option>
+                            <option value="FAILED">Thất bại</option>
+                            <option value="PARTIAL">Một phần</option>
+                            <option value="SKIPPED">Bỏ qua</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Người thực hiện</span>
+                        <select id="audit-actor-filter">
+                            <option value="">Tất cả</option>
+                            <option value="USER">Người dùng</option>
+                            <option value="SYSTEM">Hệ thống</option>
+                            <option value="UNKNOWN">Không xác định</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="audit-table-scroll" role="region" aria-label="Bảng nhật ký kiểm toán" tabindex="0">
+                <table class="audit-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col">Hành động</th>
+                        <th scope="col">Người thực hiện</th>
+                        <th scope="col">Đối tượng</th>
+                        <th scope="col">Kết quả</th>
+                        <th scope="col">Nguồn</th>
+                    </tr>
+                    </thead>
+                    <tbody id="audit-rows"></tbody>
+                </table>
+            </div>
+            <div id="audit-list-feedback" class="audit-list-feedback" hidden>
+                <p id="audit-list-message" role="status"></p>
+                <button id="audit-list-retry" class="usage-button usage-button-quiet" type="button" hidden>Thử lại</button>
+            </div>
+            <div class="audit-pagination">
+                <span id="audit-page-info" role="status"></span>
+                <div class="usage-page-buttons">
+                    <button id="audit-prev" class="usage-page-button" type="button" aria-label="Trang trước" disabled>‹</button>
+                    <button id="audit-next" class="usage-page-button" type="button" aria-label="Trang sau" disabled>›</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <aside id="audit-detail" class="detail-drawer audit-detail" aria-labelledby="audit-detail-title" inert>
+        <header class="audit-detail-header">
+            <h2 id="audit-detail-title">Chi tiết bản ghi</h2>
+            <button id="audit-detail-close" class="audit-detail-close" type="button" aria-label="Đóng chi tiết">×</button>
+        </header>
+        <p id="audit-detail-message" class="audit-detail-message" role="status" hidden></p>
+        <div id="audit-detail-content" hidden>
+            <span id="audit-detail-outcome" class="audit-outcome"></span>
+            <dl id="audit-detail-fields" class="audit-detail-fields"></dl>
+
+            <section class="audit-detail-section" aria-labelledby="audit-changes-title">
+                <h3 id="audit-changes-title">Thay đổi</h3>
+                <p id="audit-changes-empty" class="audit-detail-message" hidden>Không có thay đổi dữ liệu.</p>
+                <table id="audit-changes-table" class="audit-changes-table" hidden>
+                    <thead><tr><th scope="col">Trường</th><th scope="col">Trước</th><th scope="col">Sau</th></tr></thead>
+                    <tbody id="audit-change-rows"></tbody>
+                </table>
+            </section>
+
+            <section class="audit-detail-section" aria-labelledby="audit-context-title">
+                <h3 id="audit-context-title">Ngữ cảnh</h3>
+                <pre id="audit-context" class="audit-context"></pre>
+            </section>
+        </div>
+    </aside>
+</main>
