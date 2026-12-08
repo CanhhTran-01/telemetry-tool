@@ -1,10 +1,10 @@
 package com.telemetry.processing.handler;
 
-import com.telemetry.entity.EduhubAuditLog;
+import com.telemetry.entity.AuditLog;
 import com.telemetry.entity.RawEvent;
 import com.telemetry.processing.EventHandler;
 import com.telemetry.processing.EventPayloadException;
-import com.telemetry.service.EduhubAuditLogService;
+import com.telemetry.service.AuditLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
@@ -14,12 +14,12 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 @RequiredArgsConstructor
-public class EduhubAuditEventV1Handler implements EventHandler {
+public class AuditEventV1Handler implements EventHandler {
     public static final String EVENT_TYPE = "eduhub.audit";
     public static final int SCHEMA_VERSION = 1;
 
     private final ObjectMapper objectMapper;
-    private final EduhubAuditLogService auditLogService;
+    private final AuditLogService auditLogService;
 
     @Override
     public String getEventTypeAndSchemaVersion() {
@@ -39,7 +39,7 @@ public class EduhubAuditEventV1Handler implements EventHandler {
         }
 
         validate(event, payload);
-        auditLogService.recordIfAbsent(EduhubAuditLog.builder()
+        auditLogService.recordIfAbsent(AuditLog.builder()
                 .eventId(event.getEventId())
                 .source(event.getSource())
                 .traceId(event.getTraceId())
@@ -69,7 +69,7 @@ public class EduhubAuditEventV1Handler implements EventHandler {
         checkLength("entityId", payload.entityId(), 100);
         checkLength("reasonCode", payload.reasonCode(), 100);
 
-        if (payload.actorType() == EduhubAuditLog.ActorType.USER) {
+        if (payload.actorType() == AuditLog.ActorType.USER) {
             scalarText(payload.actorUserId(), "actorUserId");
         }
 
@@ -134,12 +134,12 @@ public class EduhubAuditEventV1Handler implements EventHandler {
 
     private record AuditPayload(
             String action,
-            EduhubAuditLog.ActorType actorType,
+            AuditLog.ActorType actorType,
             JsonNode actorUserId,
             String actorRole,
             String entityType,
             String entityId,
-            EduhubAuditLog.Outcome outcome,
+            AuditLog.Outcome outcome,
             String reasonCode,
             JsonNode changedFields,
             JsonNode changes,

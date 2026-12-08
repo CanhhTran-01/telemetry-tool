@@ -11,7 +11,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
-public class EduhubAuditLog {
+public class AuditLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -72,6 +72,23 @@ public class EduhubAuditLog {
     @PrePersist
     void onCreate() {
         if (receivedAt == null) receivedAt = Instant.now();
+    }
+
+    @AllArgsConstructor
+    @Getter
+    public enum Source {
+        EDUHUB("Eduhub-system");
+
+        private final String label;
+
+        public static String labelFor(String source) {
+            if (source == null) return null;
+            String value = source.strip();
+            for (Source known : values()) {
+                if (known.name().equalsIgnoreCase(value) || known.label.equalsIgnoreCase(value)) return known.label;
+            }
+            return source;
+        }
     }
 
     @AllArgsConstructor
