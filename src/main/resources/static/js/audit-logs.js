@@ -64,7 +64,7 @@
             els.failed.textContent = numberFormat.format(stats.failedOrDenied);
         } catch (error) {
             if (request.signal.aborted) return;
-            els.statsError.textContent = 'Không thể tải thống kê kiểm toán. ' + error.message;
+            els.statsError.textContent = 'Không thể tải thống kê thao tác. ' + error.message;
             els.statsError.hidden = false;
         }
     }
@@ -84,7 +84,7 @@
         els.rows.replaceChildren();
         els.pageInfo.textContent = '';
         els.prev.disabled = els.next.disabled = true;
-        setListFeedback('Đang tải nhật ký…');
+        setListFeedback('Đang tải nhật ký thao tác…');
         if (delay) searchTimer = window.setTimeout(() => fetchList(request), delay);
         else fetchList(request);
     }
@@ -105,12 +105,12 @@
             }
             els.rows.replaceChildren(...result.items.map(renderRow));
             const filtered = query || els.outcomeFilter.value || els.actorFilter.value;
-            const emptyMessage = filtered ? 'Không có bản ghi khớp bộ lọc.' : 'Chưa có nhật ký kiểm toán.';
+            const emptyMessage = filtered ? 'Không có bản ghi khớp bộ lọc.' : 'Chưa có thao tác nào được ghi nhận.';
             setListFeedback(result.items.length ? '' : emptyMessage);
             renderPagination(result);
         } catch (error) {
             if (request.signal.aborted) return;
-            setListFeedback('Không thể tải nhật ký kiểm toán. ' + error.message, true);
+            setListFeedback('Không thể tải nhật ký thao tác. ' + error.message, true);
         }
     }
 
